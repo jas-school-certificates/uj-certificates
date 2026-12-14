@@ -26,8 +26,10 @@ function el(parent,tag,texte){const e=document.createElement(tag);if(texte)e.tex
 const inconnu=()=>etat('#b3261e','Certificat non reconnu','Certificate not recognised');
 async function verifier(){
   $('fiche').textContent='';
-  const [id,cle]=location.hash.slice(1).split('.');
-  if(!/^[0-9a-f]{12}$/.test(id)||!cle)return inconnu();
+  const t=location.hash.slice(1);
+  if(!/^[A-Za-z0-9_-]{16}$/.test(t))return inconnu();
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',octets(t)));
+  const id=[...h.slice(16,22)].map(x=>x.toString(16).padStart(2,'0')).join('');
   let rep;
   try{rep=await fetch('data/'+id+'.txt',{cache:'no-store'})}catch(e){rep=null}
   if(rep&&rep.status===404)return inconnu();
@@ -35,7 +37,7 @@ async function verifier(){
   let f;
   try{
     const d=octets((await rep.text()).trim());
-    const k=await crypto.subtle.importKey('raw',octets(cle),'AES-GCM',false,['decrypt']);
+    const k=await crypto.subtle.importKey('raw',h.slice(0,16),'AES-GCM',false,['decrypt']);
     const clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:new TextEncoder().encode(id)},k,d.slice(12));
     f=JSON.parse(new TextDecoder().decode(clair));
   }catch(e){return inconnu()}
