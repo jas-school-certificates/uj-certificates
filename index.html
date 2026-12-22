@@ -1,54 +1,19 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Vérification de certificat / Certificate check</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>UJ & UQJ Certificate Verification</title>
 <style>
-:root{--fond:#eef3f5;--carte:#fff;--texte:#0d2b3e;--doux:#5a7280;--etat:#5a7280}
-@media(prefers-color-scheme:dark){:root{--fond:#071a26;--carte:#0e2738;--texte:#e8f1f4;--doux:#94adba}}
-body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 system-ui,sans-serif}
-main{max-width:34rem;margin:0 auto;background:var(--carte);min-height:100vh}
-header{background:var(--etat);color:#fff;padding:2rem 1.25rem;display:flex;gap:1rem;align-items:center}
-.cable{flex:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--etat),0 0 0 9px #fff,0 0 0 14px var(--etat),0 0 0 16px #fff;margin:16px}
-h1{font-size:1.4rem;margin:0}header p{margin:0}
-section{padding:1.25rem}h2{font-size:1.7rem;margin:0 0 1rem}
-dl{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem}dt{color:var(--doux)}dd{margin:0;font-weight:600}
-ul{padding:0;list-style:none}li{border-top:1px solid #8884;padding:.6rem 0}li b{margin-right:.75rem}
-small{color:var(--doux)}
-</style></head><body><main aria-live="polite">
-<header><span class="cable"></span><div><h1 id="titre">Vérification…</h1><p id="sous">Checking…</p></div></header>
-<section id="fiche"></section></main>
+:root{color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:#213047;background:#eef3f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:640px;margin:20px auto;padding:0 12px}.card{background:#fff;border:1px solid #d7e1ec;border-radius:15px;overflow:hidden}.head{background:#102e54;color:white;text-align:center;padding:22px 18px}.white-logos{display:flex;justify-content:center;align-items:center;gap:28px;margin-bottom:15px}.white-logos img{height:45px;max-width:44%;width:auto;object-fit:contain}.head h1{font-size:23px;margin:0 0 8px}.head p{font-size:12px;line-height:1.5;margin:0}.body{padding:22px}.name{font-size:24px;margin:3px 0 6px}.muted{color:#63758a;font-size:13px}.company{margin:0 0 22px}.panel{border:1px solid #dce5ee;border-radius:12px;padding:15px}.cert-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}.cert-head strong{font-size:15px}.badge{font-weight:700;font-size:12px;padding:8px 12px;border-radius:22px;background:#dff5e9;color:#17643d}.badge.expired,.badge.revoked{background:#fde5e5;color:#a61b1b}.row{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #dfe6ee;padding:13px 0;font-size:14px}.row span{color:#63758a}.row strong{text-align:right;overflow-wrap:anywhere}.panel h3{margin:23px 0 13px;font-size:17px}.module{display:flex;align-items:flex-start;gap:12px;padding:13px;border:1px solid #dce5ee;border-radius:10px;margin:9px 0}.tick{flex:0 0 29px;height:29px;display:grid;place-items:center;background:#dff5e9;color:#17643d;border-radius:50%;font-weight:800}.tick.expired,.tick.revoked{background:#fde5e5;color:#b42323}.module strong{font-size:14px}.module p{margin:5px 0 0}.note{margin:20px 0 0;color:#60728c;font-size:12px;text-align:center}.error{border:1px solid #e9a2a2;background:#fff1f1;border-radius:10px;padding:18px}.hidden{display:none}@media(max-width:480px){.wrap{padding:0;margin:0}.card{border-radius:0}.body{padding:16px}.head h1{font-size:20px}.white-logos img{height:37px}.row{font-size:13px}.panel{padding:12px}}
+</style></head><body><main class="wrap"><div class="card"><header class="head"><div class="white-logos"><img src="asn_logo_white.png" alt="Alcatel Submarine Networks"><img src="uj_logo_white.png" alt="UJ Consortium"></div><h1>UJ &amp; UQJ Certificate Verification</h1><p>JAS Jointing Training School - Member Training &amp; Assessment Center</p></header><div class="body"><div id="content" aria-live="polite"><p>Checking certificate…</p></div><p class="note">Verify the name and certificate number against the document presented.</p></div></div></main>
 <script>
-const $=i=>document.getElementById(i);
-const octets=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-function etat(coul,fr,en){document.documentElement.style.setProperty('--etat',coul);$('titre').textContent=fr;$('sous').textContent=en}
-function el(parent,tag,texte){const e=document.createElement(tag);if(texte)e.textContent=texte;parent.append(e);return e}
-const inconnu=()=>etat('#b3261e','Certificat non reconnu','Certificate not recognised');
-async function verifier(){
-  $('fiche').textContent='';
-  const t=location.hash.slice(1);
-  if(!/^[A-Za-z0-9_-]{16}$/.test(t))return inconnu();
-  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',octets(t)));
-  const id=[...h.slice(16,22)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  let rep;
-  try{rep=await fetch('data/'+id+'.txt',{cache:'no-store'})}catch(e){rep=null}
-  if(rep&&rep.status===404)return inconnu();
-  if(!rep||!rep.ok)return etat('#8a5a00','Vérification impossible, réessayez','Check failed, please retry');
-  let f;
-  try{
-    const d=octets((await rep.text()).trim());
-    const k=await crypto.subtle.importKey('raw',h.slice(0,16),'AES-GCM',false,['decrypt']);
-    const clair=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12),additionalData:new TextEncoder().encode(id)},k,d.slice(12));
-    f=JSON.parse(new TextDecoder().decode(clair));
-  }catch(e){return inconnu()}
-  if(f.statut.trim().toLowerCase()==='valide')etat('#126b45','Certificat valide','Valid certificate');
-  else etat('#b3261e','Certificat non valide ('+f.statut+')','Certificate not valid');
-  const s=$('fiche');el(s,'h2',f.nom);
-  const dl=el(s,'dl');
-  for(const [t,v] of [['N° / No.',f.certificat],['Date',f.date],['Équipe / Team',f.equipe],['Formateur / Instructor',f.formateur],['Lieu / Location',f.lieu],['Type (CE = Cable End, J = Joint)',f.type]]){el(dl,'dt',t);el(dl,'dd',v)}
-  const ul=el(s,'ul');
-  for(const [n,nom] of f.modules){const li=el(ul,'li');el(li,'b',n);li.append(nom)}
-  el(s,'small','Comparez le nom et le numéro avec le certificat présenté. / Check that name and number match the certificate shown.');
-}
-addEventListener('hashchange',verifier);verifier();
+'use strict';
+const content=document.getElementById('content');
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text??'');return e}
+function add(parent,tag,cls,text){const e=el(tag,cls,text);parent.append(e);return e}
+function row(parent,label,value){const d=add(parent,'div','row');add(d,'span','',label);add(d,'strong','',value||'Not recorded')}
+function err(message){content.replaceChildren(el('div','error',message))}
+function dateText(value){if(!value)return 'Not recorded';const d=new Date(String(value).slice(0,10)+'T12:00:00Z');return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}
+function expiryStatus(f){const st=String(f.statut||'').trim().toLowerCase();if(st!=='valide')return st==='expire'?'EXPIRED':'REVOKED';if(f.expiration){const d=new Date(String(f.expiration).slice(0,10)+'T23:59:59Z');if(!Number.isNaN(d.getTime())&&d<Date.now())return 'EXPIRED'}return 'VALID'}
+function show(f){content.replaceChildren();add(content,'h2','name',f.nom||'Unknown technician');add(content,'p','muted company',f.equipe||'');const box=add(content,'section','panel');const h=add(box,'div','cert-head');add(h,'strong','',`${f.certificat||'Certificate'} · ${dateText(f.date)}`);const st=expiryStatus(f);add(h,'span','badge '+(st==='VALID'?'':st.toLowerCase()),(st==='VALID'?'✓ ':'✕ ')+st);row(box,'Expiry Date',dateText(f.expiration));row(box,'Location',f.lieu);row(box,'Instructor',f.formateur);add(box,'h3','', 'Qualified Modules');if(!Array.isArray(f.modules)||!f.modules.length)add(box,'p','muted','No modules recorded.');else for(const m of f.modules){if(!Array.isArray(m))continue;const item=add(box,'div','module');add(item,'span','tick '+(st==='VALID'?'':st.toLowerCase()),st==='VALID'?'✓':'✕');const d=add(item,'div');add(d,'strong','',`Module ${String(m[0]).padStart(2,'0')} · ${m[1]||''}`)}}
+async function verify(){const t=location.hash.slice(1);if(!/^[A-Za-z0-9_-]{16}$/.test(t))return err('Certificate not recognised. Scan a valid QR code.');try{const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',b64(t)));const id=[...hash.slice(16,22)].map(x=>x.toString(16).padStart(2,'0')).join('');const response=await fetch('data/'+id+'.txt',{cache:'no-store'});if(response.status===404)return err('Certificate not found.');if(!response.ok)throw Error('File unavailable');const data=b64((await response.text()).trim());const key=await crypto.subtle.importKey('raw',hash.slice(0,16),'AES-GCM',false,['decrypt']);const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(id)},key,data.slice(12));show(JSON.parse(new TextDecoder().decode(plaintext)))}catch(e){err('Unable to verify this certificate. Check the link and try again.')}}
+window.addEventListener('hashchange',verify);verify();
 </script></body></html>
